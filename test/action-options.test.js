@@ -1,6 +1,6 @@
-const assert = require('node:assert/strict')
-const { test } = require('node:test')
-const actions = require('../src/actions')
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as actions from '../src/actions.js'
 
 function companion() {
 	const frames = []

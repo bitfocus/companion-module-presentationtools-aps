@@ -1,66 +1,39 @@
-const assert = require('node:assert/strict')
-const { test } = require('node:test')
-const { EventEmitter } = require('node:events')
-const { readFileSync } = require('node:fs')
-const { createRequire } = require('node:module')
-const path = require('node:path')
-const vm = require('node:vm')
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { EventEmitter } from 'node:events'
+import APSInstance from '../src/index.js'
 
-// Run the real module with a fake Companion base that records variables and feedback definitions.
+// The base class logs through this hook; these tests record or ignore logs on the instance instead.
+globalThis.COMPANION_LOGGER = () => {}
+
+// Run the real module class on a fake Companion that records variables and feedback definitions.
 async function companion() {
-	let Instance
-	class FakeBase {
-		constructor() {
-			this.label = 'aps'
-			this.values = {}
-		}
-		setActionDefinitions() {}
-		setFeedbackDefinitions(definitions) {
-			this.feedbackDefinitions = definitions
-		}
-		setPresetDefinitions() {}
-		setVariableDefinitions() {}
-		setVariableValues(values) {
-			Object.assign(this.values, values)
-		}
-		getVariableValue(id) {
-			return this.values[id]
-		}
-		log() {}
-		updateStatus() {}
-		checkFeedbacks() {}
-	}
 	class FakeTCP extends EventEmitter {
 		send() {
-			return Promise.resolve()
+			return true
 		}
 		destroy() {}
 	}
-	const filename = path.resolve(__dirname, '../src/index.js')
-	const localRequire = createRequire(filename)
-	vm.runInNewContext(
-		readFileSync(filename, 'utf8'),
-		{
-			require(name) {
-				if (name === '@companion-module/base')
-					return {
-						...localRequire(name),
-						InstanceBase: FakeBase,
-						TCPHelper: FakeTCP,
-						runEntrypoint(instance) {
-							Instance = instance
-						},
-					}
-				return localRequire(name)
-			},
-			Buffer,
-			console,
-			setTimeout,
-			clearTimeout,
+	const instance = new APSInstance({ _isInstanceContext: true, id: 'test', label: 'aps' })
+	Object.assign(instance, {
+		values: {},
+		createSocket: () => new FakeTCP(),
+		setActionDefinitions() {},
+		setFeedbackDefinitions(definitions) {
+			this.feedbackDefinitions = definitions
 		},
-		{ filename },
-	)
-	const instance = new Instance()
+		setPresetDefinitions() {},
+		setVariableDefinitions() {},
+		setVariableValues(values) {
+			Object.assign(this.values, values)
+		},
+		getVariableValue(id) {
+			return this.values[id]
+		},
+		log() {},
+		updateStatus() {},
+		checkFeedbacks() {},
+	})
 	await instance.configUpdated({ host: '127.0.0.1', port: 31601 })
 	instance.socket.emit('connect')
 	const send = (action, data) => {

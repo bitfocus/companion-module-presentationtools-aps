@@ -1,13 +1,13 @@
-var choices = require('./choices')
-const { numberOfPresentationSlots, numberOfMediaPlayerSlots, numberOfImagesSlots } = require('./constants')
-var utils = require('./utils')
+import * as choices from './choices.js'
+import { numberOfPresentationSlots, numberOfMediaPlayerSlots, numberOfImagesSlots } from './constants.js'
+import * as utils from './utils.js'
 function getSlideNumber(txtLabel) {
 	return {
 		type: 'textinput',
 		label: txtLabel,
 		id: 'SlideNumber',
 		default: 1,
-		required: true,
+		minLength: 1,
 		useVariables: true,
 	}
 }
@@ -60,7 +60,7 @@ function sendMessage(socket, message) {
 	socket.send(fullMessage)
 }
 
-exports.send = sendMessage
+export { sendMessage as send }
 
 const PDF_CONTROLLED_PROGRAM_CHOICES = {
 	macos: [
@@ -130,7 +130,6 @@ function getPowerPointMediaActions(action_callback) {
 					default: 1000,
 					min: 1,
 					step: 100,
-					required: true,
 					range: false,
 				},
 			],
@@ -139,11 +138,14 @@ function getPowerPointMediaActions(action_callback) {
 	}
 }
 
-exports.getActions = function (instance) {
+// Companion skips an action or feedback when a dropdown holds a value that is not in its list. Lists that
+// follow the APS platform or what APS currently reports are marked allowInvalidValues, so a saved value that
+// is not listed at the moment is still passed on, as it was before module version 3.
+export function getActions(instance) {
 	async function action_callback(action) {
 		let cmd = ''
 		const handler = instance.apiVersionMapping[instance.toBeUsedAPIversion].commandHandler
-		data = await handler(action, instance)
+		const data = await handler(action, instance)
 
 		if (instance.socket == undefined || !instance.socket.isConnected) return
 
@@ -222,6 +224,7 @@ exports.getActions = function (instance) {
 					id: 'Key',
 					default: 'Key_Right',
 					tooltip: 'Application',
+					allowInvalidValues: true,
 					choices: [
 						{ id: 'Key_Right', label: 'All' },
 						{ id: 'Powerpoint_Next', label: 'Powerpoint' },
@@ -242,6 +245,7 @@ exports.getActions = function (instance) {
 					id: 'Key',
 					default: 'Key_Left',
 					tooltip: 'Application',
+					allowInvalidValues: true,
 					choices: [
 						{ id: 'Key_Left', label: 'All' },
 						{ id: 'Powerpoint_Previous', label: 'Powerpoint' },
@@ -311,6 +315,7 @@ exports.getActions = function (instance) {
 					id: 'File',
 					default: '1',
 					tooltip: 'File',
+					allowInvalidValues: true,
 					choices: choices
 						.getDeltaValues()
 						.concat(choices.getChoicesForPresentationFolderFiles(instance.watchedPresentationFolderState.filesList)),
@@ -327,6 +332,7 @@ exports.getActions = function (instance) {
 					id: 'FileNumber',
 					default: 'File1',
 					tooltip: 'Open the file with the filename (From the watched presentation folder)',
+					allowInvalidValues: true,
 					choices: choices.getChoicesForPresentationFolderFiles(instance.watchedPresentationFolderState.filesList),
 				},
 				getSlideNumber('Go to slide'),
@@ -411,6 +417,7 @@ exports.getActions = function (instance) {
 					id: 'File',
 					default: '1',
 					tooltip: 'File',
+					allowInvalidValues: true,
 					choices: choices
 						.getDeltaValues()
 						.concat(choices.getChoicesForMediaFolderFiles(instance.watchedMediaFolderState.filesList)),
@@ -450,6 +457,7 @@ exports.getActions = function (instance) {
 					id: 'App',
 					default: 'Generic',
 					tooltip: 'Application',
+					allowInvalidValues: true,
 					choices: [
 						{ id: 'Generic', label: 'All' },
 						{ id: 'Powerpoint_Go', label: 'Powerpoint' },
@@ -470,6 +478,7 @@ exports.getActions = function (instance) {
 					label: 'Section',
 					id: 'Section',
 					default: '1',
+					allowInvalidValues: true,
 					choices: [
 						{ id: 'Previous', label: 'Previous' },
 						{ id: 'Next', label: 'Next' },
@@ -508,6 +517,9 @@ exports.getActions = function (instance) {
 					label: 'Destination',
 					id: 'destination',
 					default: 'Slot',
+					// The Number dropdowns below are shown by this value. Companion can only hide the other one, and
+					// skip checking it, when this field cannot be an expression.
+					disableAutoExpression: true,
 					choices: [
 						{ id: 'Slot', label: 'Slot' },
 						{ id: 'Folder', label: 'Folder' },
@@ -604,7 +616,6 @@ exports.getActions = function (instance) {
 					default: 0,
 					min: 0,
 					step: 1,
-					required: true,
 					range: false,
 				},
 			],
@@ -621,7 +632,6 @@ exports.getActions = function (instance) {
 					default: 10,
 					min: 1,
 					step: 1,
-					required: true,
 					range: false,
 				},
 			],
@@ -638,7 +648,6 @@ exports.getActions = function (instance) {
 					default: 10,
 					min: 1,
 					step: 1,
-					required: true,
 					range: false,
 				},
 			],
@@ -652,6 +661,10 @@ exports.getActions = function (instance) {
 					label: 'Type',
 					id: 'Key',
 					default: 'StillImages',
+					// The Source dropdowns below are shown by this value. Companion can only hide the other four, and
+					// skip checking them, when this field cannot be an expression. Buttons made from the presets store
+					// one Source only.
+					disableAutoExpression: true,
 					tooltip: 'Type',
 					choices: [
 						{ id: 'StillImages', label: 'Still Images' },
@@ -813,6 +826,7 @@ exports.getActions = function (instance) {
 					id: 'Tab',
 					default: 'Tab1',
 					tooltip: 'Tab',
+					allowInvalidValues: true,
 					choices: choices.getNextPrevDeltaValues().concat(choices.getChoicesForTabs(instance.browserState.tabsList)),
 				},
 			],
@@ -828,6 +842,7 @@ exports.getActions = function (instance) {
 					id: 'Tab',
 					default: 'Tab1',
 					tooltip: 'Tab',
+					allowInvalidValues: true,
 					choices: choices.getChoicesForTabs(instance.browserState.tabsList),
 				},
 			],
@@ -873,6 +888,7 @@ exports.getActions = function (instance) {
 					label: 'Presenter screen',
 					id: 'PresenterScreen',
 					default: 'automatic',
+					allowInvalidValues: true,
 					choices: getPresenterScreenChoices(instance),
 				},
 			],
@@ -920,6 +936,7 @@ exports.getActions = function (instance) {
 					default: pdfControlledProgramChoices.some((choice) => choice.id === 'adobe_acrobat')
 						? 'adobe_acrobat'
 						: pdfControlledProgramChoices[0].id,
+					allowInvalidValues: true,
 					choices: pdfControlledProgramChoices,
 				},
 			],
@@ -935,7 +952,7 @@ exports.getActions = function (instance) {
 	}
 }
 
-exports.getCommandV2 = async function (action, instance) {
+export async function getCommandV2(action, instance) {
 	let data = {
 		command: action.actionId,
 	}

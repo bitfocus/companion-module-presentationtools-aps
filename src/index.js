@@ -1,6 +1,6 @@
-const { InstanceBase, Regex, runEntrypoint, TCPHelper, InstanceStatus } = require('@companion-module/base')
-const { BuildTotalSmoother } = require('./build-total-smoother')
-const {
+import { InstanceBase, Regex, TCPHelper, InstanceStatus } from '@companion-module/base'
+import { BuildTotalSmoother } from './build-total-smoother.js'
+import {
 	numberOfPresentationSlots,
 	numberOfMediaPlayerSlots,
 	minNumberOfPresentationFolderFiles,
@@ -10,13 +10,13 @@ const {
 	numberOfMediaFolders,
 	minNumberOfTabs,
 	minNumberOfPowerPointSectionPresets,
-} = require('./constants')
+} from './constants.js'
 
-var actions = require('./actions')
-var feedbacks = require('./feedbacks')
-var states = require('./states')
-var presets = require('./presets')
-var utils = require('./utils')
+import * as actions from './actions.js'
+import * as feedbacks from './feedbacks.js'
+import * as states from './states.js'
+import * as presets from './presets.js'
+import * as utils from './utils.js'
 
 const SETTINGS_VARIABLE_DEFINITIONS = [
 	{ name: 'settings: Main presenter screen selection', variableId: 'settings_main_presenter_screen_selection' },
@@ -46,7 +46,9 @@ const SETTINGS_VARIABLE_DEFINITIONS = [
 	{ name: 'settings: Installed presentation apps', variableId: 'settings_installed_presentation_apps' },
 ]
 
-class APSInstance extends InstanceBase {
+export const UpgradeScripts = []
+
+export default class APSInstance extends InstanceBase {
 	constructor(internal) {
 		super(internal)
 		this.buildTotalSmoother = new BuildTotalSmoother((values) => this.setVariableValues(values))
@@ -169,6 +171,11 @@ class APSInstance extends InstanceBase {
 		}
 	}
 
+	// The tests replace this to simulate the APS connection.
+	createSocket(host, port) {
+		return new TCPHelper(host, port)
+	}
+
 	initTCP() {
 		var self = this
 		self.buildTotalSmoother.resetConnection()
@@ -182,7 +189,7 @@ class APSInstance extends InstanceBase {
 
 		const target = self.getConnectionTarget()
 		if (target) {
-			self.socket = new TCPHelper(target.host, target.port)
+			self.socket = self.createSocket(target.host, target.port)
 			const socket = self.socket
 
 			self.socket.on('status_change', (status, message) => {
@@ -637,13 +644,19 @@ class APSInstance extends InstanceBase {
 	setAPSPlatform(platform) {
 		platform = typeof platform === 'string' ? platform : null
 		if (platform === this.apsPlatform) return
+		const losesMediaControl =
+			utils.supportsPowerPointMediaControl(this.apsPlatform) && !utils.supportsPowerPointMediaControl(platform)
 		this.apsPlatform = platform
 		// The installed apps belonged to the previous computer; wait for its settings.
 		this.settingsState.installedPresentationApps = null
 		this.variables(true)
+		// Companion checks the presets against the actions and feedbacks each time any of them is registered, and
+		// warns about a preset whose action is missing. So the PowerPoint media presets go before their actions,
+		// and come back after them.
+		if (losesMediaControl) this.presets()
 		this.actions()
 		this.feedbacks()
-		this.presets()
+		if (!losesMediaControl) this.presets()
 	}
 
 	updateWebpagePreparation(part, data) {
@@ -893,7 +906,13 @@ class APSInstance extends InstanceBase {
 			(!utils.supportsPowerPointMediaControl(self.apsPlatform) && variableId.startsWith('PowerPoint_media_')) ||
 			(!utils.supportsPowerPointSlideVariables(self.apsPlatform) &&
 				(variableId === 'Powerpoint_slide_number' || variableId === 'Powerpoint_slides_count'))
-		self.setVariableDefinitions(variables.filter((variable) => !hiddenVariable(variable.variableId)))
+		self.setVariableDefinitions(
+			Object.fromEntries(
+				variables
+					.filter((variable) => !hiddenVariable(variable.variableId))
+					.map((variable) => [variable.variableId, { name: variable.name }]),
+			),
+		)
 
 		if (initOnly) return
 
@@ -1276,7 +1295,8 @@ class APSInstance extends InstanceBase {
 	presets() {
 		var self = this
 		try {
-			self.setPresetDefinitions(presets.getPresets(self))
+			const { structure, presets: definitions } = presets.getPresets(self)
+			self.setPresetDefinitions(structure, definitions)
 		} catch (err) {
 			self.log('debug', err)
 		}
@@ -1366,5 +1386,3 @@ class MessageBufferV2 {
 		return messages.length > 0 ? messages : null
 	}
 }
-
-runEntrypoint(APSInstance, [])

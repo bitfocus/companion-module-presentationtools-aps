@@ -1,14 +1,14 @@
-const {
+import {
 	numberOfPresentationSlots,
 	numberOfMediaPlayerSlots,
 	minNumberOfPresentationFolderFiles,
 	numberOfPresentationFolders,
 	minNumberOfMediaFolderFiles,
 	numberOfMediaFolders,
-} = require('./constants')
-var choices = require('./choices')
-var utils = require('./utils')
-exports.generateCaptureStates = function () {
+} from './constants.js'
+import * as choices from './choices.js'
+import * as utils from './utils.js'
+export function generateCaptureStates() {
 	var cchoices = choices.getChoicesForCapture()
 	var states = new Object()
 	for (var i = cchoices.length - 1; i >= 0; i--) {
@@ -17,7 +17,7 @@ exports.generateCaptureStates = function () {
 	}
 	return states
 }
-exports.generateDisplayStates = function () {
+export function generateDisplayStates() {
 	var dchoices = choices.getChoicesForDisplay()
 	var states = new Object()
 	for (var i = dchoices.length - 1; i >= 0; i--) {
@@ -28,7 +28,7 @@ exports.generateDisplayStates = function () {
 	}
 	return states
 }
-exports.generateSlotStates = function () {
+export function generateSlotStates() {
 	var schoices = choices.getChoicesForSlot()
 	var states = new Object()
 	for (var i = numberOfPresentationSlots - 1; i >= 0; i--) {
@@ -39,7 +39,7 @@ exports.generateSlotStates = function () {
 	}
 	return states
 }
-exports.generatePresentationFolderStates = function () {
+export function generatePresentationFolderStates() {
 	var schoices = choices.getChoicesForPresentationFolder()
 	var states = new Object()
 	for (var i = numberOfPresentationFolders - 1; i >= 0; i--) {
@@ -49,7 +49,7 @@ exports.generatePresentationFolderStates = function () {
 	}
 	return states
 }
-exports.generateMediaFolderStates = function () {
+export function generateMediaFolderStates() {
 	var schoices = choices.getChoicesForMediaFolder()
 	var states = new Object()
 	for (var i = numberOfMediaFolders - 1; i >= 0; i--) {
@@ -59,7 +59,7 @@ exports.generateMediaFolderStates = function () {
 	}
 	return states
 }
-exports.generateSlotCaptureStates = function () {
+export function generateSlotCaptureStates() {
 	var cchoices = choices.getChoicesForSlot()
 	var states = new Object()
 	for (var i = cchoices.length - 1; i >= 0; i--) {
@@ -68,7 +68,7 @@ exports.generateSlotCaptureStates = function () {
 	}
 	return states
 }
-exports.generateFolderCaptureStates = function () {
+export function generateFolderCaptureStates() {
 	var cchoices = choices.getChoicesForPresentationFolder()
 	var states = new Object()
 	for (var i = cchoices.length - 1; i >= 0; i--) {
@@ -89,7 +89,7 @@ function doUpdateDisplayStates(states, data) {
 	states.Freeze.displayed = data.displayFreeze
 	states.Blackout.displayed = data.displayBlack
 }
-exports.updateStates = function (states, data) {
+export function updateStates(states, data) {
 	// DisplayTest
 	states.DisplayTest.loaded = true
 	// Freeze
@@ -104,10 +104,10 @@ exports.updateStates = function (states, data) {
 
 	doUpdateDisplayStates(states, data)
 }
-exports.updateDisplayStates = function (states, data) {
+export function updateDisplayStates(states, data) {
 	doUpdateDisplayStates(states, data)
 }
-exports.updateCaptureStates = function (states, index) {
+export function updateCaptureStates(states, index) {
 	const key = 'Capture' + (index + 1)
 	for (const k in states) {
 		if (key === k) {
@@ -117,7 +117,7 @@ exports.updateCaptureStates = function (states, index) {
 		}
 	}
 }
-exports.uploadLoadStates = function (states, index) {
+export function uploadLoadStates(states, index) {
 	const key = 'Display' + (index + 1)
 	for (const k in states) {
 		if (key === k) {
@@ -125,7 +125,7 @@ exports.uploadLoadStates = function (states, index) {
 		}
 	}
 }
-exports.updateUnloadStates = function (states, index) {
+export function updateUnloadStates(states, index) {
 	const key = 'Display' + (index + 1)
 	for (const k in states) {
 		if (key === k) {
@@ -133,20 +133,20 @@ exports.updateUnloadStates = function (states, index) {
 		}
 	}
 }
-exports.updateSlotStates = function (states, data) {
+export function updateSlotStates(states, data) {
 	for (var i = numberOfPresentationSlots; i > 0; i--) {
 		const si = 'Slot' + i
 		states[si].exists = data.exists[i - 1]
 		states[si].opened = data.opened[i - 1]
 	}
 }
-exports.updatePresentationFolderStates = function (states, data) {
+export function updatePresentationFolderStates(states, data) {
 	for (var i = numberOfPresentationFolders; i > 0; i--) {
 		const si = 'Folder' + i
 		states[si].exists = data.exists[i - 1]
 	}
 }
-exports.updatePresentationFileOpenStates = function (states, openedFileIndex, useNumberedSystem = false) {
+export function updatePresentationFileOpenStates(states, openedFileIndex, useNumberedSystem = false) {
 	let filesState = states.filesState
 	let numberOfFiles = states.filesList.length
 	if (!useNumberedSystem) {
@@ -187,13 +187,13 @@ exports.updatePresentationFileOpenStates = function (states, openedFileIndex, us
 		}
 	}
 }
-exports.updateMediaFolderStates = function (states, data) {
+export function updateMediaFolderStates(states, data) {
 	for (var i = numberOfMediaFolders; i > 0; i--) {
 		const si = 'Folder' + i
 		states[si].exists = data.exists[i - 1]
 	}
 }
-exports.updateSlotCaptureStates = function (states, index) {
+export function updateSlotCaptureStates(states, index) {
 	const key = 'Slot' + (index + 1)
 	for (const k in states) {
 		if (key === k) {
@@ -203,7 +203,7 @@ exports.updateSlotCaptureStates = function (states, index) {
 		}
 	}
 }
-exports.updateFolderCaptureStates = function (states, index) {
+export function updateFolderCaptureStates(states, index) {
 	const key = 'Folder' + (index + 1)
 	for (const k in states) {
 		if (key === k) {
@@ -213,7 +213,7 @@ exports.updateFolderCaptureStates = function (states, index) {
 		}
 	}
 }
-exports.updateWatchedPresentationFolderState = function (states, data, useNumberedSystem = false) {
+export function updateWatchedPresentationFolderState(states, data, useNumberedSystem = false) {
 	states.name = data.name
 	states.number = data.number
 	states.originalFilesList = data.files_list
@@ -263,13 +263,13 @@ exports.updateWatchedPresentationFolderState = function (states, data, useNumber
 		})
 	}
 }
-exports.updateWatchedMediaFolderState = function (states, data) {
+export function updateWatchedMediaFolderState(states, data) {
 	states.name = data.name
 	states.number = data.number
 	states.filesList = data.files_list
 }
 
-exports.generateMediaSlotStates = function () {
+export function generateMediaSlotStates() {
 	var schoices = choices.getChoicesForMediaPlayer()
 	var states = new Object()
 	states['any_media_loaded'] = new Object()
@@ -282,7 +282,7 @@ exports.generateMediaSlotStates = function () {
 	}
 	return states
 }
-exports.updateMediaPlayerState = function (mediaPlayerState, data) {
+export function updateMediaPlayerState(mediaPlayerState, data) {
 	mediaPlayerState.playing = data.Media_playback_state == 'playing'
 	mediaPlayerState.paused = data.Media_playback_state == 'paused'
 	mediaPlayerState.loop_on = data.Media_player_loop_status == 'on'
@@ -310,7 +310,7 @@ exports.updateMediaPlayerState = function (mediaPlayerState, data) {
 
 // Presentation preparation: `presentation_preparing` for native presentations, and the
 // webpage preparation actions for Google Slides, as documented in the APS API v2.
-exports.generatePreparationState = function () {
+export function generatePreparationState() {
 	return {
 		presentation: {
 			isPreparing: false,
@@ -329,7 +329,7 @@ exports.generatePreparationState = function () {
 }
 
 // Every frame replaces the stored context. Returns false for a frame without the required Boolean.
-exports.updatePresentationPreparationState = function (state, data) {
+export function updatePresentationPreparationState(state, data) {
 	if (typeof data?.is_preparing !== 'boolean') return false
 	const commandTypes = ['direct_path', 'slot', 'next', 'previous']
 	const commandType = commandTypes.includes(data.command_type) ? data.command_type : null
@@ -354,7 +354,7 @@ exports.updatePresentationPreparationState = function (state, data) {
 }
 
 // part is 'open' (seamless_open_webpage_in_progress) or 'fullscreen' (seamless_fs_in_progress).
-exports.updateWebpagePreparationState = function (state, part, data) {
+export function updateWebpagePreparationState(state, part, data) {
 	const action = part === 'open' ? 'seamless_open_webpage_in_progress' : 'seamless_fs_in_progress'
 	const googleSlides = data?.[action] === true && data?.is_google_slides === true
 	if (part === 'open') {
@@ -369,22 +369,22 @@ exports.updateWebpagePreparationState = function (state, part, data) {
 	}
 }
 
-exports.isGoogleSlidesPreparing = function (state) {
+export function isGoogleSlidesPreparing(state) {
 	return state.webpage.openingGoogleSlides || state.webpage.fullscreenGoogleSlides
 }
 
-exports.isAnyPresentationPreparing = function (state) {
-	return state.presentation.isPreparing || exports.isGoogleSlidesPreparing(state)
+export function isAnyPresentationPreparing(state) {
+	return state.presentation.isPreparing || isGoogleSlidesPreparing(state)
 }
 
-exports.getPreparingSlot = function (state) {
+export function getPreparingSlot(state) {
 	const presentation = state.presentation
 	return presentation.isPreparing && presentation.commandType === 'slot' ? presentation.slot : null
 }
 
 // Returns the 'File<n>' key of the watched-folder file being prepared, or null. The API index refers
 // to APS's own file list; the key follows this module's list, which differs with numbered-only sorting.
-exports.getPreparingPresentationFileKey = function (watchedState, state) {
+export function getPreparingPresentationFileKey(watchedState, state) {
 	const presentation = state.presentation
 	if (!presentation.isPreparing) return null
 	const apsFiles = Array.isArray(watchedState.originalFilesList) ? watchedState.originalFilesList : []

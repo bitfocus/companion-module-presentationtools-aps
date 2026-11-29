@@ -1,11 +1,11 @@
-const assert = require('node:assert/strict')
-const { test } = require('node:test')
-const { EventEmitter } = require('node:events')
-const { readFileSync } = require('node:fs')
-const { createRequire } = require('node:module')
-const path = require('node:path')
-const vm = require('node:vm')
-const { BuildTotalSmoother } = require('../src/build-total-smoother')
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { EventEmitter } from 'node:events'
+import APSInstance from '../src/index.js'
+import { BuildTotalSmoother } from '../src/build-total-smoother.js'
+
+// The base class logs through this hook; these tests record or ignore logs on the instance instead.
+globalThis.COMPANION_LOGGER = () => {}
 
 function clock() {
 	let now = 0
@@ -166,57 +166,25 @@ test('obsolete callbacks cannot overwrite a new resolved count', () => {
 // Exercise the real message parser and event handlers with a simulated APS connection.
 async function companion() {
 	const timers = clock()
-	let Instance
-	class FakeBase {
-		constructor() {
-			this.values = {}
-		}
-		setVariableValues(values) {
-			Object.assign(this.values, values)
-		}
-		log() {}
-		updateStatus() {}
-		checkFeedbacks() {}
-	}
 	class FakeTCP extends EventEmitter {
 		send() {
-			return Promise.resolve()
+			return true
 		}
 		destroy() {}
 	}
-	const filename = path.resolve(__dirname, '../src/index.js')
-	const localRequire = createRequire(filename)
-	vm.runInNewContext(
-		readFileSync(filename, 'utf8'),
-		{
-			require(name) {
-				if (name === '@companion-module/base')
-					return {
-						InstanceBase: FakeBase,
-						TCPHelper: FakeTCP,
-						InstanceStatus: { Ok: 'ok' },
-						runEntrypoint(instance) {
-							Instance = instance
-						},
-					}
-				if (name === './build-total-smoother')
-					return {
-						BuildTotalSmoother: class extends BuildTotalSmoother {
-							constructor(publish) {
-								super(publish, timers)
-							}
-						},
-					}
-				return localRequire(name)
-			},
-			Buffer,
-			console,
-			setTimeout,
-			clearTimeout,
+	const instance = new APSInstance({ _isInstanceContext: true, id: 'test', label: 'aps' })
+	Object.assign(instance, {
+		values: {},
+		createSocket: () => new FakeTCP(),
+		setVariableValues(values) {
+			Object.assign(this.values, values)
 		},
-		{ filename },
-	)
-	const instance = new Instance()
+		log() {},
+		updateStatus() {},
+		checkFeedbacks() {},
+	})
+	// The production smoother, running on the test clock instead of real timers.
+	instance.buildTotalSmoother = new BuildTotalSmoother((values) => instance.setVariableValues(values), timers)
 	for (const method of ['actions', 'variables', 'feedbacks', 'presets']) instance[method] = () => {}
 	await instance.configUpdated({ host: '127.0.0.1', port: 31601 })
 	instance.socket.emit('connect')
