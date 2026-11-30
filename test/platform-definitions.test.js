@@ -1,10 +1,10 @@
-const assert = require('node:assert/strict')
-const { test } = require('node:test')
-const { EventEmitter } = require('node:events')
-const { readFileSync } = require('node:fs')
-const { createRequire } = require('node:module')
-const path = require('node:path')
-const vm = require('node:vm')
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { EventEmitter } from 'node:events'
+import APSInstance from '../src/index.js'
+
+// The base class logs through this hook; these tests record or ignore logs on the instance instead.
+globalThis.COMPANION_LOGGER = () => {}
 
 const MEDIA_ACTIONS = ['Presentation_Media_Control', 'Presentation_Media_Seek']
 const MEDIA_PRESETS = [
@@ -15,64 +15,38 @@ const MEDIA_PRESETS = [
 	'PowerPointMediaTimer',
 ]
 
-// Run the real module with a fake Companion base that records the registered definitions.
+// Run the real module class on a fake Companion that records the registered definitions.
 async function companion(config = { host: '127.0.0.1', port: 31601 }) {
-	let Instance
-	class FakeBase {
-		constructor() {
-			this.label = 'aps'
-			this.registrations = 0
-		}
-		setActionDefinitions(definitions) {
-			this.actionDefinitions = definitions
-			this.registrations++
-		}
-		setFeedbackDefinitions(definitions) {
-			this.feedbackDefinitions = definitions
-		}
-		setPresetDefinitions(definitions) {
-			this.presetDefinitions = definitions
-		}
-		setVariableDefinitions(definitions) {
-			this.variableDefinitions = definitions
-		}
-		setVariableValues() {}
-		getVariableValue() {}
-		log() {}
-		updateStatus() {}
-		checkFeedbacks() {}
-	}
 	class FakeTCP extends EventEmitter {
 		send() {
-			return Promise.resolve()
+			return true
 		}
 		destroy() {}
 	}
-	const filename = path.resolve(__dirname, '../src/index.js')
-	const localRequire = createRequire(filename)
-	vm.runInNewContext(
-		readFileSync(filename, 'utf8'),
-		{
-			require(name) {
-				if (name === '@companion-module/base')
-					return {
-						...localRequire(name),
-						InstanceBase: FakeBase,
-						TCPHelper: FakeTCP,
-						runEntrypoint(instance) {
-							Instance = instance
-						},
-					}
-				return localRequire(name)
-			},
-			Buffer,
-			console,
-			setTimeout,
-			clearTimeout,
+	const instance = new APSInstance({ _isInstanceContext: true, id: 'test', label: 'aps' })
+	Object.assign(instance, {
+		registrations: 0,
+		createSocket: () => new FakeTCP(),
+		setActionDefinitions(definitions) {
+			this.actionDefinitions = definitions
+			this.registrations++
 		},
-		{ filename },
-	)
-	const instance = new Instance()
+		setFeedbackDefinitions(definitions) {
+			this.feedbackDefinitions = definitions
+		},
+		setPresetDefinitions(structure, definitions) {
+			this.presetStructure = structure
+			this.presetDefinitions = definitions
+		},
+		setVariableDefinitions(definitions) {
+			this.variableDefinitions = definitions
+		},
+		setVariableValues() {},
+		getVariableValue() {},
+		log() {},
+		updateStatus() {},
+		checkFeedbacks() {},
+	})
 	await instance.configUpdated(config)
 	instance.socket.emit('connect')
 	const send = (action, data, socket = instance.socket) => {
@@ -88,7 +62,7 @@ function assertMediaShown(instance, shown) {
 	for (const id of MEDIA_ACTIONS) assert.equal(id in instance.actionDefinitions, shown, id)
 	for (const id of MEDIA_PRESETS) assert.equal(id in instance.presetDefinitions, shown, id)
 	assert.equal('PowerPoint_media_state' in instance.feedbackDefinitions, shown)
-	const variableIds = instance.variableDefinitions.map((variable) => variable.variableId)
+	const variableIds = Object.keys(instance.variableDefinitions)
 	assert.equal(variableIds.includes('PowerPoint_media_time_left'), shown)
 }
 
@@ -225,7 +199,7 @@ test('active application feedback matches Keynote', async () => {
 
 test('PowerPoint slide variables are hidden on Mac and show - when APS omits them', async () => {
 	const { instance, send } = await companion()
-	const variableIds = () => instance.variableDefinitions.map((variable) => variable.variableId)
+	const variableIds = () => Object.keys(instance.variableDefinitions)
 	const values = {}
 	instance.setVariableValues = (update) => Object.assign(values, update)
 	assert.ok(variableIds().includes('Powerpoint_slide_number'))
@@ -299,7 +273,7 @@ test('changing endpoint restores unknown-platform definitions before older APS i
 			assert.equal(instance.settingsState.installedPresentationApps, null)
 			assertMediaShown(instance, true)
 			assertKeynoteShown(instance, true)
-			assert.ok(instance.variableDefinitions.some((v) => v.variableId === 'Powerpoint_slide_number'))
+			assert.ok('Powerpoint_slide_number' in instance.variableDefinitions)
 			assert.deepEqual(pdfProgramChoices(instance), ['adobe_acrobat', 'skim', 'adobe_reader', 'okular', 'speedf'])
 			if (instance.socket) instance.socket.emit('connect') // Older APS sends no aps_info.
 			send('aps_info', { platform }, oldSocket)
@@ -339,4 +313,71 @@ test('same-endpoint saves retain platform but reset installed-app filtering', as
 			)
 		}
 	}
+})
+
+test('a preset never references an action or feedback that is not registered at that moment', async () => {
+	const { instance, send } = await companion()
+	// Companion makes this check each time any of the three is registered, and warns in its log when it fails.
+	const missing = new Set()
+	const check = () => {
+		for (const [id, preset] of Object.entries(instance.presetDefinitions)) {
+			for (const step of preset.steps) {
+				for (const set of Object.values(step)) {
+					for (const action of Array.isArray(set) ? set : set.actions) {
+						if (!(action.actionId in instance.actionDefinitions)) missing.add(`${id}: ${action.actionId}`)
+					}
+				}
+			}
+			for (const feedback of preset.feedbacks) {
+				if (!(feedback.feedbackId in instance.feedbackDefinitions)) missing.add(`${id}: ${feedback.feedbackId}`)
+			}
+		}
+	}
+	for (const setter of ['setActionDefinitions', 'setFeedbackDefinitions', 'setPresetDefinitions']) {
+		const record = instance[setter]
+		instance[setter] = function (...definitions) {
+			record.apply(this, definitions)
+			check()
+		}
+	}
+	for (const platform of ['macos', 'windows', 'macos', undefined, 'macos']) send('aps_info', { platform })
+	assert.deepEqual([...missing], [])
+})
+
+test('capture highlight timers stop with the connection and on a settings save', async (t) => {
+	t.mock.timers.enable({ apis: ['setTimeout'] })
+	const config = { host: '127.0.0.1', port: 31601 }
+	for (const stop of ['destroy', 'configUpdated']) {
+		const { instance } = await companion(config)
+		let checks = 0
+		instance.checkFeedbacks = () => checks++
+		// The capture messages carry their index beside the action, not in a data object.
+		for (const action of ['capture', 'slot_capture', 'folder_capture']) {
+			const body = Buffer.from(JSON.stringify({ action, index: 1 }))
+			const header = Buffer.alloc(4)
+			header.writeUInt32BE(body.length)
+			instance.socket.emit('data', Buffer.concat([header, body]))
+		}
+		assert.equal(checks, 3, stop)
+		await instance[stop](config)
+		t.mock.timers.tick(2000)
+		assert.equal(checks, 3, `${stop}: a highlight timer fired afterwards`)
+		assert.equal(instance.captureTimeoutObj, null)
+		assert.equal(instance.slotCaptureTimeoutObj, null)
+		assert.equal(instance.folderCaptureTimeoutObj, null)
+	}
+})
+
+test('every variable is defined before its first value is written', async () => {
+	const { instance } = await companion()
+	const undefinedWrites = []
+	instance.variableDefinitions = undefined
+	instance.setVariableValues = function (values) {
+		for (const id of Object.keys(values)) {
+			if (!this.variableDefinitions || !(id in this.variableDefinitions)) undefinedWrites.push(id)
+		}
+	}
+	// A settings save runs the same start-up path as the first start.
+	await instance.configUpdated({ host: '127.0.0.1', port: 31602 })
+	assert.deepEqual(undefinedWrites, [])
 })

@@ -1,7 +1,7 @@
-const { combineRgb } = require('@companion-module/base')
-var choices = require('./choices')
-var utils = require('./utils')
-var states = require('./states')
+import { combineRgb } from '@companion-module/base'
+import * as choices from './choices.js'
+import * as utils from './utils.js'
+import * as states from './states.js'
 
 const BOOLEAN_SETTING_FEEDBACK_DEFINITIONS = [
 	{ id: 'settings_seamless_switching', name: 'Seamless switching' },
@@ -12,7 +12,7 @@ const BOOLEAN_SETTING_FEEDBACK_DEFINITIONS = [
 	{ id: 'settings_automatically_check_for_updates', name: 'Automatically check for updates' },
 ]
 
-exports.booleanSettingFeedbackIds = BOOLEAN_SETTING_FEEDBACK_DEFINITIONS.map((definition) => definition.id)
+export const booleanSettingFeedbackIds = BOOLEAN_SETTING_FEEDBACK_DEFINITIONS.map((definition) => definition.id)
 
 function getBooleanSettingFeedback(instance, name, variableId, platformLabel = '') {
 	return {
@@ -62,7 +62,8 @@ function getPowerPointMediaFeedbacks(self) {
 	}
 }
 
-exports.getFeedbacks = function (instance) {
+// Dropdowns whose list changes are marked allowInvalidValues; see the note above getActions in actions.js.
+export function getFeedbacks(instance) {
 	var self = instance
 	return {
 		...Object.fromEntries(
@@ -312,6 +313,7 @@ exports.getFeedbacks = function (instance) {
 					label: 'File',
 					id: 'Key',
 					default: 'File1',
+					allowInvalidValues: true,
 					choices: choices
 						.getItemForSelectedOption()
 						.concat(choices.getChoicesForPresentationFolderFiles(self.watchedPresentationFolderState.filesList)),
@@ -340,6 +342,7 @@ exports.getFeedbacks = function (instance) {
 					label: 'File',
 					id: 'Key',
 					default: 'File1',
+					allowInvalidValues: true,
 					choices: choices
 						.getItemForSelectedOption()
 						.concat(choices.getChoicesForPresentationFolderFiles(self.watchedPresentationFolderState.filesList)),
@@ -476,6 +479,7 @@ exports.getFeedbacks = function (instance) {
 					label: 'File',
 					id: 'Key',
 					default: 'File1',
+					allowInvalidValues: true,
 					choices: choices.getChoicesForPresentationFolderFiles(self.watchedPresentationFolderState.filesList),
 				},
 			],
@@ -497,6 +501,7 @@ exports.getFeedbacks = function (instance) {
 					label: 'File',
 					id: 'Key',
 					default: 'File1',
+					allowInvalidValues: true,
 					choices: choices.getChoicesForPresentationFolderFiles(self.watchedPresentationFolderState.filesList),
 				},
 			],
@@ -564,6 +569,7 @@ exports.getFeedbacks = function (instance) {
 					label: 'File',
 					id: 'Key',
 					default: 'File1',
+					allowInvalidValues: true,
 					choices: choices.getChoicesForMediaFolderFiles(self.watchedMediaFolderState.filesList),
 				},
 			],
@@ -713,6 +719,7 @@ exports.getFeedbacks = function (instance) {
 					label: 'Tab',
 					id: 'Tab',
 					default: 'Tab1',
+					allowInvalidValues: true,
 					choices: choices.getChoicesForTabs(self.browserState.tabsList),
 				},
 			],
@@ -767,6 +774,7 @@ exports.getFeedbacks = function (instance) {
 					id: 'Application',
 					default: 'PowerPoint',
 					tooltip: 'Application',
+					allowInvalidValues: true,
 					choices: [
 						{ id: 'PowerPoint', label: 'PowerPoint' },
 						...(utils.supportsKeynote(self.apsPlatform) ? [{ id: 'Keynote', label: 'Keynote (Mac)' }] : []),

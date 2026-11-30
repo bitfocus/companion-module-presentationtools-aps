@@ -1,8 +1,9 @@
 {
 	"name": "presentationtools-aps",
-	"version": "2.11.0",
+	"version": "3.0.0",
 	"main": "src/index.js",
-	"prettier": "./.prettierrc.cjs",
+	"type": "module",
+	"prettier": "@companion-module/tools/.prettierrc.json",
 	"scripts": {
 		"test": "node --test",
 		"format": "prettier -w .",
@@ -13,16 +14,16 @@
 		"type": "git",
 		"url": "git+https://github.com/bitfocus/companion-module-presentationtools-aps.git"
 	},
-	"dependencies": {
-		"@companion-module/base": "~1.14.1"
-	},
-	"devDependencies": {
-		"@companion-module/tools": "^2.8.0",
-		"prettier": "^3.7.4"
-	},
 	"engines": {
-		"node": "^22.20",
+		"node": "^26.5",
 		"yarn": "^4"
 	},
-	"packageManager": "yarn@4.12.0"
+	"dependencies": {
+		"@companion-module/base": "~2.2.1"
+	},
+	"devDependencies": {
+		"@companion-module/tools": "^3.2.0",
+		"prettier": "^3.9.9"
+	},
+	"packageManager": "yarn@4.18.1"
 }

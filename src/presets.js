@@ -1,5 +1,5 @@
-const { combineRgb } = require('@companion-module/base')
-const {
+import { combineRgb } from '@companion-module/base'
+import {
 	numberOfPresentationSlots,
 	numberOfMediaPlayerSlots,
 	minNumberOfPresentationFolderFiles,
@@ -8,9 +8,9 @@ const {
 	numberOfMediaFolders,
 	minNumberOfTabs,
 	minNumberOfPowerPointSectionPresets,
-} = require('./constants')
-const utils = require('./utils')
-exports.getPresets = function (instance) {
+} from './constants.js'
+import * as utils from './utils.js'
+export function getPresets(instance) {
 	var self = instance
 	var presets = {}
 
@@ -76,7 +76,7 @@ exports.getPresets = function (instance) {
 
 	//Presentation Control
 	presets['Navigation_PrevFS'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation file control (active presentation)',
 		name: 'Previous in full screen',
 		style: {
@@ -123,7 +123,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['Navigation_NextFS'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation file control (active presentation)',
 		name: 'Next in full screen',
 		style: {
@@ -171,7 +171,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Navigation_CurrentFS'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation file control (active presentation)',
 		name: 'Put current in fullscreen',
 		style: {
@@ -207,7 +207,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['Navigation_CloseOthers'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation file control (active presentation)',
 		name: 'Close all except current',
 		style: {
@@ -241,7 +241,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Exit'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation file control (active presentation)',
 		name: 'Presentation Exit',
 		style: {
@@ -279,7 +279,7 @@ exports.getPresets = function (instance) {
 	// PowerPoint media control
 	if (utils.supportsPowerPointMediaControl(instance.apsPlatform)) {
 		presets['PowerPointMediaPlayPause'] = {
-			type: 'button',
+			type: 'simple',
 			category: 'PowerPoint media control (Windows)',
 			name: 'Play and pause PowerPoint media',
 			style: {
@@ -350,7 +350,7 @@ exports.getPresets = function (instance) {
 		}
 
 		presets['PowerPointMediaStop'] = {
-			type: 'button',
+			type: 'simple',
 			category: 'PowerPoint media control (Windows)',
 			name: 'Stop PowerPoint media',
 			style: {
@@ -391,7 +391,7 @@ exports.getPresets = function (instance) {
 		}
 
 		presets['PowerPointMediaBack'] = {
-			type: 'button',
+			type: 'simple',
 			category: 'PowerPoint media control (Windows)',
 			name: 'Go back 10 seconds PowerPoint media',
 			style: {
@@ -422,7 +422,7 @@ exports.getPresets = function (instance) {
 		}
 
 		presets['PowerPointMediaForward'] = {
-			type: 'button',
+			type: 'simple',
 			category: 'PowerPoint media control (Windows)',
 			name: 'Advance 10 seconds PowerPoint media',
 			style: {
@@ -453,7 +453,7 @@ exports.getPresets = function (instance) {
 		}
 
 		presets['PowerPointMediaTimer'] = {
-			type: 'button',
+			type: 'simple',
 			category: 'PowerPoint media control (Windows)',
 			name: 'Remaining time PowerPoint media',
 			style: {
@@ -538,7 +538,7 @@ exports.getPresets = function (instance) {
 	presets['ExitImages'] = getPresetForStillImageExit()
 	// Presentation Files
 	presets['PresentationFilesPrev'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation file control (active presentation)',
 		name: 'Previous',
 		style: {
@@ -557,7 +557,7 @@ exports.getPresets = function (instance) {
 		feedbacks: [],
 	}
 	presets['PresentationFilesCurr'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation file control (active presentation)',
 		name: 'Current',
 		style: {
@@ -585,7 +585,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['PresentationFilesNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation file control (active presentation)',
 		name: 'Next',
 		style: {
@@ -629,7 +629,7 @@ exports.getPresets = function (instance) {
 
 	//Folders
 	presets['PresentationFolderPrev'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Previous',
 		style: {
@@ -658,7 +658,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['PresentationFolderNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Next',
 		style: {
@@ -688,7 +688,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['WatchedPresentationFolderStatistics'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Selected Presentation Folder',
 		style: {
@@ -710,7 +710,7 @@ exports.getPresets = function (instance) {
 
 	// Watched presentation folder select
 	presets['PresentationSelectPrev'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Previous Presentation File',
 		style: {
@@ -719,7 +719,6 @@ exports.getPresets = function (instance) {
 			alignment: 'center:top',
 			png64:
 				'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',
-			alignment: 'center:top',
 			pngalignment: 'center:center',
 			color: 16777215,
 			bgcolor: 204,
@@ -740,7 +739,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['PresentationSelectNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Next Presentation File',
 		style: {
@@ -749,7 +748,6 @@ exports.getPresets = function (instance) {
 			alignment: 'center:top',
 			png64:
 				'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',
-			alignment: 'center:top',
 			pngalignment: 'center:center',
 			color: 16777215,
 			bgcolor: 204,
@@ -771,7 +769,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['CurrentSelectedPresentation'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Current selected in watched presentation folder',
 		style: {
@@ -793,7 +791,7 @@ exports.getPresets = function (instance) {
 
 	// Presentation slot select
 	presets['PresentationSlotSelectPrev'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Previous Presentation Slot',
 		style: {
@@ -802,7 +800,6 @@ exports.getPresets = function (instance) {
 			alignment: 'center:top',
 			png64:
 				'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',
-			alignment: 'center:top',
 			pngalignment: 'center:center',
 			color: 16777215,
 			bgcolor: 102,
@@ -823,7 +820,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['PresentationSlotSelectNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Next Presentation Slot',
 		style: {
@@ -832,7 +829,6 @@ exports.getPresets = function (instance) {
 			alignment: 'center:top',
 			png64:
 				'iVBORw0KGgoAAAANSUhEUgAAAEgAAAA6CAYAAAATBx+NAAAEDmlDQ1BrQ0dDb2xvclNwYWNlR2VuZXJpY1JHQgAAOI2NVV1oHFUUPpu5syskzoPUpqaSDv41lLRsUtGE2uj+ZbNt3CyTbLRBkMns3Z1pJjPj/KRpKT4UQRDBqOCT4P9bwSchaqvtiy2itFCiBIMo+ND6R6HSFwnruTOzu5O4a73L3PnmnO9+595z7t4LkLgsW5beJQIsGq4t5dPis8fmxMQ6dMF90A190C0rjpUqlSYBG+PCv9rt7yDG3tf2t/f/Z+uuUEcBiN2F2Kw4yiLiZQD+FcWyXYAEQfvICddi+AnEO2ycIOISw7UAVxieD/Cyz5mRMohfRSwoqoz+xNuIB+cj9loEB3Pw2448NaitKSLLRck2q5pOI9O9g/t/tkXda8Tbg0+PszB9FN8DuPaXKnKW4YcQn1Xk3HSIry5ps8UQ/2W5aQnxIwBdu7yFcgrxPsRjVXu8HOh0qao30cArp9SZZxDfg3h1wTzKxu5E/LUxX5wKdX5SnAzmDx4A4OIqLbB69yMesE1pKojLjVdoNsfyiPi45hZmAn3uLWdpOtfQOaVmikEs7ovj8hFWpz7EV6mel0L9Xy23FMYlPYZenAx0yDB1/PX6dledmQjikjkXCxqMJS9WtfFCyH9XtSekEF+2dH+P4tzITduTygGfv58a5VCTH5PtXD7EFZiNyUDBhHnsFTBgE0SQIA9pfFtgo6cKGuhooeilaKH41eDs38Ip+f4At1Rq/sjr6NEwQqb/I/DQqsLvaFUjvAx+eWirddAJZnAj1DFJL0mSg/gcIpPkMBkhoyCSJ8lTZIxk0TpKDjXHliJzZPO50dR5ASNSnzeLvIvod0HG/mdkmOC0z8VKnzcQ2M/Yz2vKldduXjp9bleLu0ZWn7vWc+l0JGcaai10yNrUnXLP/8Jf59ewX+c3Wgz+B34Df+vbVrc16zTMVgp9um9bxEfzPU5kPqUtVWxhs6OiWTVW+gIfywB9uXi7CGcGW/zk98k/kmvJ95IfJn/j3uQ+4c5zn3Kfcd+AyF3gLnJfcl9xH3OfR2rUee80a+6vo7EK5mmXUdyfQlrYLTwoZIU9wsPCZEtP6BWGhAlhL3p2N6sTjRdduwbHsG9kq32sgBepc+xurLPW4T9URpYGJ3ym4+8zA05u44QjST8ZIoVtu3qE7fWmdn5LPdqvgcZz8Ww8BWJ8X3w0PhQ/wnCDGd+LvlHs8dRy6bLLDuKMaZ20tZrqisPJ5ONiCq8yKhYM5cCgKOu66Lsc0aYOtZdo5QCwezI4wm9J/v0X23mlZXOfBjj8Jzv3WrY5D+CsA9D7aMs2gGfjve8ArD6mePZSeCfEYt8CONWDw8FXTxrPqx/r9Vt4biXeANh8vV7/+/16ffMD1N8AuKD/A/8leAvFY9bLAAAAbGVYSWZNTQAqAAAACAAEARoABQAAAAEAAAA+ARsABQAAAAEAAABGASgAAwAAAAEAAgAAh2kABAAAAAEAAABOAAAAAAAAAJAAAAABAAAAkAAAAAEAAqACAAQAAAABAAAASKADAAQAAAABAAAAOgAAAAB5CRxGAAAACXBIWXMAABYlAAAWJQFJUiTwAAADgUlEQVR4Ae2ZXWjNYRzHd8w7JZaNxMVIc6O8lCilyQUXy41MhAuSpHYpScvyUl5KueGCkkSUKxd2IUoReVmrsdjYJMTkJU3m7Ph8z/Zojs7Z/+w8z+nM+f3qc/7P83/ev//f8zz//3NKSsxMAVPAFDAFTAFTwBQwBUwBU8AUMAVMAVPAFDAFTAFTwBQwBTwpEPNUT96rSSQSk2l0GcyHT3ArFou1cjVDnFJYC13QDd+hFQ7AXFMIBRCiHHZCEzjrJdAJh8GEQoQYVEAdNIOzOIFX0ACzzaP6PKoMMeRRj6AHZBKqHfZD+VCEynmRpuHjQ2k4QJk4dfbCLKiGCnCmtHtwGq6zmGtRj2Q+BEpEaqkwMj2nG/UIdDFqd0ZGzZgh36kMaflMch40g0ZXwMApJc+6D2egEYrPmOpTYBs8gJ8g0xrUAVqspxWfKoyYgU+FXfAEnGm7fw3Fu90zeO1a2+EhOJMwb+AozCtKj9GgGbzepGvgI/wAvUm/AHmMV2Fy3sUyPSU6O4H0MZnyZJn2jR2oR2WoW99iy0HfYl1wm7QWrl4tmEAMYD09PQgSyYfpdeI9bEaIZh8VRqnDxzafrp0tJPh+zZ9OnWvgvxDIeae86Aq4OMGsTd5zCCTO6KxL51AgpAe5N+xOpkRTDn1MFmXKap2RuXr7YoF/RwSsv7S/7lGe2gjZ17RdDNnoS1q9C2/Ttj4MEkJOsWOMvxIk1LC1IB7EerERRe7ADdC30e7hqpB3gRBD5zAnwZ3HTCJ8hPv/bPnc2wCXYGmhChhiis1ksGUpAx5PfA60ufuIsonwOVAfKokvYbfL6w7l+pLp6t2DaKwD3qU0+pn4U3cPMWoJ62zGPaCbhSiO66/3KwKshmfwFdpgnWuEcC3orxpnlwkM+r1Gngv9Bfa5uvJxdU/QW1sMQnV2gs5/F4M8R4dW47iugrMwFmTXoDai9/xKlsjzj1eBEKGG/u+FhTDwBbGBuL60daAuoWRXoR5OUG4wD9KRqVvIQywLVB/YGOQe0BFnFGskUxW0RMmckmdr4KH8VX0uH5B/KmIAE4nIQ7SDDWbKVw2afisheb7DNYq1k+k8U7I7SuaCyYNAi1KecrroBxIWFEzHI3TE1xpURVva2jO9x8hTdvD0H0foV8Fk8TXFtPC6xTfd4OKI8yVdot03BUwBU8AUMAVMAVMgzwr8BvFGYmYrMTwfAAAAAElFTkSuQmCC',
-			alignment: 'center:top',
 			pngalignment: 'center:center',
 			color: 16777215,
 			bgcolor: 102,
@@ -854,7 +850,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['CurrentSelectedPresentationSlot'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Current selected presentation slot',
 		style: {
@@ -875,7 +871,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['StorePresentationSlot'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: 'Store slot',
 		style: {
@@ -969,7 +965,7 @@ exports.getPresets = function (instance) {
 
 	//Media Folders
 	presets['MediaFolderPrev'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Previous',
 		style: {
@@ -998,7 +994,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['MediaFolderNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Next',
 		style: {
@@ -1028,7 +1024,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['WatchedMediaFolderStatistics'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Selected Media Folder',
 		style: {
@@ -1050,7 +1046,7 @@ exports.getPresets = function (instance) {
 
 	// Watched media folder select
 	presets['MediaSelectPrev'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Previous Media File',
 		style: {
@@ -1059,7 +1055,6 @@ exports.getPresets = function (instance) {
 			alignment: 'center:top',
 			png64:
 				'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',
-			alignment: 'center:top',
 			pngalignment: 'center:center',
 			color: 16777215,
 			bgcolor: 204,
@@ -1080,7 +1075,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['MediaSelectNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Next Media File',
 		style: {
@@ -1089,7 +1084,6 @@ exports.getPresets = function (instance) {
 			alignment: 'center:top',
 			png64:
 				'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',
-			alignment: 'center:top',
 			pngalignment: 'center:center',
 			color: 16777215,
 			bgcolor: 204,
@@ -1111,7 +1105,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['CurrentSelectedMedia'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Current selected in watched media folder',
 		style: {
@@ -1133,7 +1127,7 @@ exports.getPresets = function (instance) {
 
 	// Media slot select
 	presets['MediaSlotSelectPrev'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Previous Media Slot',
 		style: {
@@ -1142,7 +1136,6 @@ exports.getPresets = function (instance) {
 			alignment: 'center:top',
 			png64:
 				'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',
-			alignment: 'center:top',
 			pngalignment: 'center:center',
 			color: 16777215,
 			bgcolor: 102,
@@ -1163,7 +1156,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['MediaSlotSelectNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Next Media Slot',
 		style: {
@@ -1172,7 +1165,6 @@ exports.getPresets = function (instance) {
 			alignment: 'center:top',
 			png64:
 				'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',
-			alignment: 'center:top',
 			pngalignment: 'center:center',
 			color: 16777215,
 			bgcolor: 102,
@@ -1194,7 +1186,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['CurrentSelectedMediaSlot'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Current selected media slot',
 		style: {
@@ -1215,7 +1207,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['StoreMediaSlot'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: 'Store slot',
 		style: {
@@ -1287,7 +1279,7 @@ exports.getPresets = function (instance) {
 
 	// Slides
 	presets['SlidePrevious'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'Slide Previous',
 		style: {
@@ -1316,7 +1308,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['SlideNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'Slide Next',
 		style: {
@@ -1345,7 +1337,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['SlideGoTo'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'Slide Go To',
 		style: {
@@ -1373,7 +1365,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['PowerpointPrevious'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'Powerpoint Previous',
 		style: {
@@ -1402,7 +1394,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['PowerpointNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'Powerpoint Next',
 		style: {
@@ -1431,7 +1423,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['PowerpointGoTo'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'Powerpoint Go To',
 		style: {
@@ -1460,7 +1452,7 @@ exports.getPresets = function (instance) {
 
 	if (utils.supportsKeynote(instance.apsPlatform)) {
 		presets['KeynotePrevious'] = {
-			type: 'button',
+			type: 'simple',
 			category: 'Presentation slide  control',
 			name: 'Keynote Previous (Mac)',
 			style: {
@@ -1489,7 +1481,7 @@ exports.getPresets = function (instance) {
 			],
 		}
 		presets['KeynoteNext'] = {
-			type: 'button',
+			type: 'simple',
 			category: 'Presentation slide  control',
 			name: 'Keynote Next (Mac)',
 			style: {
@@ -1518,7 +1510,7 @@ exports.getPresets = function (instance) {
 			],
 		}
 		presets['KeynoteGoTo'] = {
-			type: 'button',
+			type: 'simple',
 			category: 'Presentation slide  control',
 			name: 'Keynote Go To (Mac)',
 			style: {
@@ -1547,7 +1539,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['AdobeAcrobatPrevious'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'Adobe Acrobat Previous',
 		style: {
@@ -1576,7 +1568,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['AdobeAcrobatNext'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'Adobe Acrobat Next',
 		style: {
@@ -1605,7 +1597,7 @@ exports.getPresets = function (instance) {
 		],
 	}
 	presets['AdobeAcrobatGoTo'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'Adobe Acrobat Go To',
 		style: {
@@ -1633,7 +1625,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['SlideNumber'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'slide number/slides count',
 		style: {
@@ -1653,7 +1645,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['SlideBuildNumber'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation slide  control',
 		name: 'current build/builds count',
 		style: {
@@ -1675,7 +1667,7 @@ exports.getPresets = function (instance) {
 	// Media Player
 
 	presets['Play'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Play',
 		style: {
@@ -1719,7 +1711,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Pause'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Pause',
 		style: {
@@ -1752,7 +1744,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Restart'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Restart',
 		style: {
@@ -1777,7 +1769,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Stop'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Stop',
 		style: {
@@ -1827,7 +1819,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Previous'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Previous',
 		style: {
@@ -1855,7 +1847,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Next'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Next',
 		style: {
@@ -1883,7 +1875,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['MediaPlayer_Rewind'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Rewind 10s',
 		style: {
@@ -1913,7 +1905,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['MediaPlayer_Forward'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Forward 10s',
 		style: {
@@ -1943,7 +1935,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Loop'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Loop',
 		style: {
@@ -1978,7 +1970,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Fade'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Fade',
 		style: {
@@ -2013,7 +2005,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['hold_at_end'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Hold at end',
 		style: {
@@ -2048,7 +2040,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Media_time_duration'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Media time duration',
 		style: {
@@ -2068,7 +2060,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Media_time_elapsed'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Media time elapsed',
 		style: {
@@ -2088,7 +2080,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['Media_time_left'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: 'Media time left',
 		style: {
@@ -2127,7 +2119,7 @@ exports.getPresets = function (instance) {
 
 	// Webpage control
 	presets['OpenWebpage'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Webpage control',
 		name: 'Open Webpage',
 		style: {
@@ -2167,7 +2159,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['CloseBrowser'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Webpage control',
 		name: 'Close Browser',
 		style: {
@@ -2195,7 +2187,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['DisplayWebpage'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Webpage control',
 		name: 'Display Webpage',
 		style: {
@@ -2240,9 +2232,7 @@ exports.getPresets = function (instance) {
 			},
 			{
 				feedbackId: 'seamless_fs_in_progress',
-				options: {
-					Application: 'Webpage',
-				},
+				options: {},
 				style: {
 					color: 16777215,
 					bgcolor: 13153280,
@@ -2252,7 +2242,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['EscWebpage'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Webpage control',
 		name: 'ESC Webpage',
 		style: {
@@ -2288,7 +2278,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['RefreshWebpage'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Webpage control',
 		name: 'Refresh current tab',
 		style: {
@@ -2316,7 +2306,7 @@ exports.getPresets = function (instance) {
 	}
 
 	presets['DeleteAllBrowserData'] = {
-		type: 'button',
+		type: 'simple',
 		category: 'Webpage control',
 		name: 'Delete all browser data',
 		style: {
@@ -2347,12 +2337,20 @@ exports.getPresets = function (instance) {
 		presets[`WebpageTab${i}`] = getWebpageControlTabsPresets(self.label, i)
 	}
 
-	return presets
+	// Companion lists the categories of an API 1 module sorted by name, with the name as the section id.
+	// Build the sections the same way, from the presets offered for this platform.
+	const structure = [...new Set(Object.values(presets).map((preset) => preset.category))].sort().map((category) => ({
+		id: category,
+		name: category,
+		definitions: Object.keys(presets).filter((id) => presets[id].category === category),
+	}))
+	for (const preset of Object.values(presets)) delete preset.category
+	return { structure, presets }
 }
 
 function getWebpageControlTabsPresets(instanceLabel, tabNumber) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Webpage control',
 		name: `Webpage Tab ${tabNumber}`,
 		style: {
@@ -2405,7 +2403,7 @@ function getWebpageControlTabsPresets(instanceLabel, tabNumber) {
 
 function getActivateApplicationPresets(app, png, txt) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Activate application',
 		name: `Activate ${app}`,
 		style: {
@@ -2448,7 +2446,7 @@ function getActivateApplicationPresets(app, png, txt) {
 function getPresetforMediaPlayerSlots(instanceLabel, slot_num) {
 	let key = `Load_MediaPlayer#${slot_num}`
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player main commands',
 		name: `Media ${slot_num}`,
 		style: {
@@ -2512,7 +2510,7 @@ function getPresetforMediaPlayerSlots(instanceLabel, slot_num) {
 
 function getPresetForStillImageCapture(lbl, txt, key, clr) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Still Images',
 		name: lbl,
 		style: {
@@ -2585,7 +2583,7 @@ function getPresetForStillImageDisplay(num, lbl, txt, key, clr1, crl2, siz = 'au
 	}
 
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Still Images',
 		name: lbl,
 		style: {
@@ -2623,7 +2621,7 @@ function getPresetForStillImageDisplay(num, lbl, txt, key, clr1, crl2, siz = 'au
 
 function getPresetForStillImageExit() {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Still Images',
 		name: 'Exit Images',
 		style: {
@@ -2645,7 +2643,7 @@ function getPresetForStillImageExit() {
 
 function getPresetforSlotPresentation(instanceLabel, lbl, txt, i, cr, SlotNumber, SlideNumber, Fullscreen) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Slots',
 		name: lbl,
 		style: {
@@ -2721,7 +2719,7 @@ function getPresetforSlotPresentation(instanceLabel, lbl, txt, i, cr, SlotNumber
 
 function getPresetforPresentationFolder(instanceLabel, lbl, txt, i, cr, FolderNumber) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: lbl,
 		style: {
@@ -2785,7 +2783,7 @@ function getPresetforPresentationFolder(instanceLabel, lbl, txt, i, cr, FolderNu
 
 function getPresetforWatchedPresentationFolderFilesOpen(lbl, txt, cr, FileNumber, SlideNumber, Fullscreen) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation open from watched folder',
 		name: lbl,
 		style: {
@@ -2847,7 +2845,7 @@ function getPresetforWatchedPresentationFolderFilesOpen(lbl, txt, cr, FileNumber
 
 function getPresetForPowerPointSectionNavigation(label, section) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'PowerPoint sections',
 		name: label,
 		style: {
@@ -2878,7 +2876,7 @@ function getPresetForPowerPointSection(instanceLabel, sectionNumber) {
 	const section = String(sectionNumber)
 
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'PowerPoint sections',
 		name: `Section ${sectionNumber}`,
 		style: {
@@ -2928,7 +2926,7 @@ function getPresetForPowerPointSection(instanceLabel, sectionNumber) {
 
 function getPresetforWatchedPresentationFolderFilesSelect(lbl, txt, cr, FileNumber) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Presentation Select',
 		name: lbl,
 		style: {
@@ -2988,7 +2986,7 @@ function getPresetforWatchedPresentationFolderFilesSelect(lbl, txt, cr, FileNumb
 
 function getSettingsPreset({ name, text, actionId, actionOptions = {}, feedbackId }) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Settings',
 		name,
 		style: {
@@ -3028,7 +3026,7 @@ function getSettingsPreset({ name, text, actionId, actionOptions = {}, feedbackI
 
 function getPresetforMediaFolder(instanceLabel, lbl, txt, i, cr, FolderNumber) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: lbl,
 		style: {
@@ -3092,7 +3090,7 @@ function getPresetforMediaFolder(instanceLabel, lbl, txt, i, cr, FolderNumber) {
 
 function getPresetforWatchedMediaFolderFiles(lbl, txt, cr, FileNumber) {
 	return {
-		type: 'button',
+		type: 'simple',
 		category: 'Media Player Select',
 		name: lbl,
 		style: {

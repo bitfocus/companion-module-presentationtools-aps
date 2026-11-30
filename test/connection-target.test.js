@@ -1,15 +1,20 @@
-const assert = require('node:assert/strict')
-const { test } = require('node:test')
-const { EventEmitter } = require('node:events')
-const { readFileSync } = require('node:fs')
-const { createRequire } = require('node:module')
-const path = require('node:path')
-const vm = require('node:vm')
-const utils = require('../src/utils')
+import assert from 'node:assert/strict'
+import { afterEach, mock, test } from 'node:test'
+import { EventEmitter } from 'node:events'
+import APSInstance from '../src/index.js'
+import * as utils from '../src/utils.js'
 
-// Run the real module with a fake Companion base that records the TCP target, variables and status.
+// The base class logs through this hook; these tests record or ignore logs on the instance instead.
+globalThis.COMPANION_LOGGER = () => {}
+
+// Each harness replaces the interval timers and the clock; they are put back after every test.
+const cleanups = []
+afterEach(async () => {
+	while (cleanups.length > 0) await cleanups.pop()()
+})
+
+// Run the real module class on a fake Companion that records the TCP target, variables and status.
 async function companion(config) {
-	let Instance
 	const intervals = new Map()
 	const sockets = []
 	const clock = {
@@ -27,35 +32,6 @@ async function companion(config) {
 			this.now = end
 		},
 	}
-	class FakeBase {
-		constructor() {
-			this.label = 'aps'
-			this.values = {}
-			this.statuses = []
-			this.updates = []
-			this.logs = []
-		}
-		setActionDefinitions() {}
-		setFeedbackDefinitions() {}
-		setPresetDefinitions() {}
-		setVariableDefinitions(definitions) {
-			this.variableDefinitions = definitions
-		}
-		setVariableValues(values) {
-			this.updates.push(values)
-			Object.assign(this.values, values)
-		}
-		getVariableValue(id) {
-			return this.values[id]
-		}
-		log(level, message) {
-			this.logs.push({ level, message })
-		}
-		updateStatus(status, message) {
-			this.statuses.push({ status, message })
-		}
-		checkFeedbacks() {}
-	}
 	class FakeTCP extends EventEmitter {
 		constructor(host, port) {
 			super()
@@ -65,48 +41,57 @@ async function companion(config) {
 			sockets.push(this)
 		}
 		send() {
-			return Promise.resolve()
+			return true
 		}
 		destroy() {
 			this.destroyed = true
 			this.isConnected = false
 		}
 	}
-	const filename = path.resolve(__dirname, '../src/index.js')
-	const localRequire = createRequire(filename)
-	vm.runInNewContext(
-		readFileSync(filename, 'utf8'),
-		{
-			require(name) {
-				if (name === './utils')
-					return { ...utils, getTrialTimeLeft: (expires) => utils.getTrialTimeLeft(expires, clock.now) }
-				if (name === '@companion-module/base')
-					return {
-						...localRequire(name),
-						InstanceBase: FakeBase,
-						TCPHelper: FakeTCP,
-						runEntrypoint(instance) {
-							Instance = instance
-						},
-					}
-				return localRequire(name)
-			},
-			Buffer,
-			console,
-			setTimeout,
-			clearTimeout,
-			setInterval(callback, delay) {
-				const handle = { unref() {} }
-				intervals.set(handle, { callback, delay, next: clock.now + delay })
-				return handle
-			},
-			clearInterval(handle) {
-				intervals.delete(handle)
-			},
+	// The module's trial countdown uses the global interval timers and Date.now; drive both from the test clock.
+	const realTimers = { setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval }
+	globalThis.setInterval = (callback, delay) => {
+		const handle = { unref() {} }
+		intervals.set(handle, { callback, delay, next: clock.now + delay })
+		return handle
+	}
+	globalThis.clearInterval = (handle) => {
+		intervals.delete(handle)
+	}
+	const dateNow = mock.method(Date, 'now', () => clock.now)
+	const instance = new APSInstance({ _isInstanceContext: true, id: 'test', label: 'aps' })
+	cleanups.push(async () => {
+		await instance.destroy()
+		Object.assign(globalThis, realTimers)
+		dateNow.mock.restore()
+	})
+	Object.assign(instance, {
+		values: {},
+		statuses: [],
+		updates: [],
+		logs: [],
+		createSocket: (host, port) => new FakeTCP(host, port),
+		setActionDefinitions() {},
+		setFeedbackDefinitions() {},
+		setPresetDefinitions() {},
+		setVariableDefinitions(definitions) {
+			this.variableDefinitions = definitions
 		},
-		{ filename },
-	)
-	const instance = new Instance()
+		setVariableValues(values) {
+			this.updates.push(values)
+			Object.assign(this.values, values)
+		},
+		getVariableValue(id) {
+			return this.values[id]
+		},
+		log(level, message) {
+			this.logs.push({ level, message })
+		},
+		updateStatus(status, message) {
+			this.statuses.push({ status, message })
+		},
+		checkFeedbacks() {},
+	})
 	await instance.configUpdated(config)
 	const connect = () => {
 		instance.socket.isConnected = true
@@ -156,7 +141,7 @@ test('a discovered machine overrides the manual IP and port', async () => {
 test('aps_info names the connected machine in variables and status, and disconnect clears it', async () => {
 	const { instance, connect, send } = await companion({ host: '127.0.0.1', port: '31600' })
 	assert.equal(instance.values.connected_machine_name, '-')
-	assert.ok(instance.variableDefinitions.some((v) => v.variableId === 'connected_machine_name'))
+	assert.ok('connected_machine_name' in instance.variableDefinitions)
 
 	connect()
 	send('aps_info', {

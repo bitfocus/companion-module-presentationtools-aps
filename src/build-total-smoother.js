@@ -94,4 +94,4 @@ class BuildTotalSmoother {
 	}
 }
 
-module.exports = { BuildTotalSmoother }
+export { BuildTotalSmoother }

@@ -1,11 +1,11 @@
-exports.getNameFromPath = function (fullPath) {
+export function getNameFromPath(fullPath) {
 	if (fullPath == null || typeof fullPath !== 'string') {
 		return ''
 	}
 	return fullPath.split(/(\\|\/)/g).pop()
 }
 
-exports.extcractNumber = function (str) {
+export function extcractNumber(str) {
 	let numberMatches = str.toString().match(/\d+$/)
 	if (numberMatches) {
 		return numberMatches[0]
@@ -14,30 +14,26 @@ exports.extcractNumber = function (str) {
 }
 
 // APS-Mac reports "macos" and APS-PC reports "windows" (APS 4.3 and later).
-exports.getAPSPlatformLabel = function (platform) {
+export function getAPSPlatformLabel(platform) {
 	if (platform === 'macos') return 'Mac'
 	if (platform === 'windows') return 'PC'
 	return typeof platform === 'string' && platform.trim() !== '' ? platform.trim() : null
 }
 
-exports.getAPSVersion = function (info) {
+export function getAPSVersion(info) {
 	const version = info?.app_version
 	return typeof version === 'string' && version.trim() !== '' ? version.trim() : null
 }
 
 // For example "Macbook #1 · Mac · APS 4.5 (52)"; parts APS did not report are left out.
-exports.describeAPSMachine = function (info) {
-	const version = exports.getAPSVersion(info)
-	return [
-		exports.getAPSMachineName(info),
-		exports.getAPSPlatformLabel(info?.platform),
-		version ? `APS ${version}` : null,
-	]
+export function describeAPSMachine(info) {
+	const version = getAPSVersion(info)
+	return [getAPSMachineName(info), getAPSPlatformLabel(info?.platform), version ? `APS ${version}` : null]
 		.filter(Boolean)
 		.join(' · ')
 }
 
-exports.formatPowerPointMediaTime = function (timeString) {
+export function formatPowerPointMediaTime(timeString) {
 	if (typeof timeString !== 'string') {
 		return timeString
 	}
@@ -67,7 +63,7 @@ exports.formatPowerPointMediaTime = function (timeString) {
 	return `${totalMinutes}:${formattedSeconds}`
 }
 
-exports.normalizePowerPointMediaState = function (state, duration, currentPosition) {
+export function normalizePowerPointMediaState(state, duration, currentPosition) {
 	if (state === undefined || state === null) {
 		return state
 	}
@@ -90,17 +86,17 @@ exports.normalizePowerPointMediaState = function (state, duration, currentPositi
 
 // PowerPoint media control is Windows-only. Hide it only once APS has confirmed a Mac,
 // so unknown platforms and older APS versions keep every option.
-exports.supportsPowerPointMediaControl = function (platform) {
+export function supportsPowerPointMediaControl(platform) {
 	return platform !== 'macos'
 }
 
 // Keynote is macOS-only. Hide it only once APS has confirmed Windows.
-exports.supportsKeynote = function (platform) {
+export function supportsKeynote(platform) {
 	return platform !== 'windows'
 }
 
 // APS-Mac does not report PowerPoint's own slide number and count. Hide them only once APS has confirmed a Mac.
-exports.supportsPowerPointSlideVariables = function (platform) {
+export function supportsPowerPointSlideVariables(platform) {
 	return platform !== 'macos'
 }
 
@@ -113,7 +109,7 @@ function normalizeTarget(host, port) {
 }
 
 // Companion stores a discovered APS machine as "address:port".
-exports.parseBonjourTarget = function (value) {
+export function parseBonjourTarget(value) {
 	if (typeof value !== 'string') return null
 	const separator = value.lastIndexOf(':')
 	if (separator <= 0) return null
@@ -126,10 +122,10 @@ exports.parseBonjourTarget = function (value) {
 }
 
 // Resolve once per config update; an invalid discovery selection must not use hidden manual fields.
-exports.resolveConnectionTarget = function (config) {
+export function resolveConnectionTarget(config) {
 	const discovery = config?.bonjourHost
 	const manual = discovery === undefined || discovery === null || discovery === ''
-	const target = manual ? normalizeTarget(config?.host, config?.port) : exports.parseBonjourTarget(discovery)
+	const target = manual ? normalizeTarget(config?.host, config?.port) : parseBonjourTarget(discovery)
 	return {
 		target,
 		error: target
@@ -140,7 +136,7 @@ exports.resolveConnectionTarget = function (config) {
 	}
 }
 
-exports.getSocketErrorMessage = function (error) {
+export function getSocketErrorMessage(error) {
 	try {
 		if (typeof error?.message === 'string' && error.message.trim()) return error.message.trim()
 		if (error !== null && error !== undefined) {
@@ -154,14 +150,14 @@ exports.getSocketErrorMessage = function (error) {
 }
 
 // Human-readable name of the connected APS machine from aps_info: PC tag, then hostname.
-exports.getAPSMachineName = function (info) {
+export function getAPSMachineName(info) {
 	for (const value of [info?.computer_tag, info?.hostname]) {
 		if (typeof value === 'string' && value.trim() !== '') return value.trim()
 	}
 	return null
 }
 
-exports.getLicenceStateLabel = function (status) {
+export function getLicenceStateLabel(status) {
 	if (!status) return null
 	if (status.state === 'licensed') return 'Licensed'
 	if (status.state === 'trial') return 'Trial'
@@ -169,7 +165,7 @@ exports.getLicenceStateLabel = function (status) {
 }
 
 // Matches APS Hub: "3d 4h", "2h 5m", "12m", or "expired". Null when there is no usable deadline.
-exports.getTrialTimeLeft = function (expiresAt, now = Date.now()) {
+export function getTrialTimeLeft(expiresAt, now = Date.now()) {
 	const deadline = typeof expiresAt === 'string' ? Date.parse(expiresAt) : Number.NaN
 	if (!Number.isFinite(deadline)) return null
 	const remaining = deadline - now
@@ -183,7 +179,7 @@ exports.getTrialTimeLeft = function (expiresAt, now = Date.now()) {
 	return `${minutes}m`
 }
 
-exports.getLicenceReasonText = function (reason) {
+export function getLicenceReasonText(reason) {
 	if (reason === 'license_invalidated') return 'APS reported that its licence became invalid.'
 	if (reason === 'trial_expired') return 'APS reported that its trial expired.'
 	return typeof reason === 'string' && reason !== '' ? `APS reported: ${reason.replaceAll('_', ' ')}.` : null

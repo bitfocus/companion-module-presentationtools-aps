@@ -1,4 +1,4 @@
-const {
+import {
 	numberOfImagesSlots,
 	numberOfPresentationSlots,
 	numberOfMediaPlayerSlots,
@@ -8,26 +8,26 @@ const {
 	minNumberOfMediaFolderFiles,
 	minNumberOfTabs,
 	numberOfPowerPointSectionDropdownChoices,
-} = require('./constants')
-var utils = require('./utils')
+} from './constants.js'
+import * as utils from './utils.js'
 
-exports.getChoicesForImage = function () {
-	choicesList = []
+export function getChoicesForImage() {
+	const choicesList = []
 	for (let i = 1; i <= numberOfImagesSlots; i++) {
 		choicesList.push({ id: `Image${i}`, label: String(i) })
 	}
 	return choicesList
 }
 
-exports.getChoicesForMedia = function () {
-	choicesList = []
+export function getChoicesForMedia() {
+	const choicesList = []
 	for (let i = 1; i <= numberOfMediaPlayerSlots; i++) {
 		choicesList.push({ id: `Media${i}`, label: String(i) })
 	}
 	return choicesList
 }
 
-exports.getChoicesForCapture = function () {
+export function getChoicesForCapture() {
 	return [
 		{ id: 'Capture1', label: 'Image 1' },
 		{ id: 'Capture2', label: 'Image 2' },
@@ -42,7 +42,7 @@ exports.getChoicesForCapture = function () {
 	]
 }
 
-exports.getChoicesForDisplay = function () {
+export function getChoicesForDisplay() {
 	return [
 		{ id: 'Display1', label: 'Image 1' },
 		{ id: 'Display2', label: 'Image 2' },
@@ -61,24 +61,24 @@ exports.getChoicesForDisplay = function () {
 	]
 }
 
-exports.getChoicesForSlot = function () {
-	choicesList = []
+export function getChoicesForSlot() {
+	const choicesList = []
 	for (let i = 1; i <= numberOfPresentationSlots; i++) {
 		choicesList.push({ id: `Slot${i}`, label: String(i) })
 	}
 	return choicesList
 }
 
-exports.getChoicesForPresentationFolder = function () {
-	choicesList = []
+export function getChoicesForPresentationFolder() {
+	const choicesList = []
 	for (let i = 1; i <= numberOfPresentationFolders; i++) {
 		choicesList.push({ id: `Folder${i}`, label: String(i) })
 	}
 	return choicesList
 }
 
-exports.getChoicesForPresentationFolderFiles = function (filesList) {
-	choicesList = []
+export function getChoicesForPresentationFolderFiles(filesList) {
+	const choicesList = []
 	for (let i = 1; i <= Math.max(minNumberOfPresentationFolderFiles, filesList.length); i++) {
 		let text = `${i} - `
 		if (i <= filesList.length && filesList[i - 1] != null) {
@@ -90,16 +90,16 @@ exports.getChoicesForPresentationFolderFiles = function (filesList) {
 	return choicesList
 }
 
-exports.getChoicesForMediaFolder = function () {
-	choicesList = []
+export function getChoicesForMediaFolder() {
+	const choicesList = []
 	for (let i = 1; i <= numberOfMediaFolders; i++) {
 		choicesList.push({ id: `Folder${i}`, label: String(i) })
 	}
 	return choicesList
 }
 
-exports.getChoicesForMediaFolderFiles = function (filesList) {
-	choicesList = []
+export function getChoicesForMediaFolderFiles(filesList) {
+	const choicesList = []
 	for (let i = 1; i <= Math.max(minNumberOfMediaFolderFiles, filesList.length); i++) {
 		let text = `${i} - `
 		if (i <= filesList.length && filesList[i - 1] != null) {
@@ -111,15 +111,15 @@ exports.getChoicesForMediaFolderFiles = function (filesList) {
 	return choicesList
 }
 
-exports.getChoicesForMediaPlayer = function () {
-	choicesList = []
+export function getChoicesForMediaPlayer() {
+	const choicesList = []
 	for (let i = 1; i <= numberOfMediaPlayerSlots; i++) {
 		choicesList.push({ id: `Load_MediaPlayer#${i}`, label: `Media ${i}` })
 	}
 	return choicesList
 }
 
-exports.getDeltaValues = function () {
+export function getDeltaValues() {
 	return [
 		{ id: '-10', label: '-10' },
 		{ id: '-1', label: '-1' },
@@ -128,19 +128,19 @@ exports.getDeltaValues = function () {
 	]
 }
 
-exports.getNextPrevDeltaValues = function () {
+export function getNextPrevDeltaValues() {
 	return [
 		{ id: '-1', label: 'Previous' },
 		{ id: '1', label: 'Next' },
 	]
 }
 
-exports.getItemForSelectedOption = function () {
+export function getItemForSelectedOption() {
 	return [{ id: 'selected', label: 'Selected' }]
 }
 
-exports.getChoicesForTabs = function (tabsList) {
-	choicesList = []
+export function getChoicesForTabs(tabsList) {
+	const choicesList = []
 	for (let i = 1; i <= Math.max(minNumberOfTabs, tabsList.length); i++) {
 		let text = `${i} - `
 		if (i <= tabsList.length && tabsList[i - 1]?.title != null) {
@@ -152,7 +152,7 @@ exports.getChoicesForTabs = function (tabsList) {
 	return choicesList
 }
 
-exports.getChoicesForPowerPointSections = function (numberOfSections = 0) {
+export function getChoicesForPowerPointSections(numberOfSections = 0) {
 	const choicesList = []
 	const numberOfChoices = Math.max(numberOfPowerPointSectionDropdownChoices, numberOfSections)
 	for (let i = 1; i <= numberOfChoices; i++) {
