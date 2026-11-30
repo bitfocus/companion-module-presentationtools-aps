@@ -343,3 +343,41 @@ test('a preset never references an action or feedback that is not registered at 
 	for (const platform of ['macos', 'windows', 'macos', undefined, 'macos']) send('aps_info', { platform })
 	assert.deepEqual([...missing], [])
 })
+
+test('capture highlight timers stop with the connection and on a settings save', async (t) => {
+	t.mock.timers.enable({ apis: ['setTimeout'] })
+	const config = { host: '127.0.0.1', port: 31601 }
+	for (const stop of ['destroy', 'configUpdated']) {
+		const { instance } = await companion(config)
+		let checks = 0
+		instance.checkFeedbacks = () => checks++
+		// The capture messages carry their index beside the action, not in a data object.
+		for (const action of ['capture', 'slot_capture', 'folder_capture']) {
+			const body = Buffer.from(JSON.stringify({ action, index: 1 }))
+			const header = Buffer.alloc(4)
+			header.writeUInt32BE(body.length)
+			instance.socket.emit('data', Buffer.concat([header, body]))
+		}
+		assert.equal(checks, 3, stop)
+		await instance[stop](config)
+		t.mock.timers.tick(2000)
+		assert.equal(checks, 3, `${stop}: a highlight timer fired afterwards`)
+		assert.equal(instance.captureTimeoutObj, null)
+		assert.equal(instance.slotCaptureTimeoutObj, null)
+		assert.equal(instance.folderCaptureTimeoutObj, null)
+	}
+})
+
+test('every variable is defined before its first value is written', async () => {
+	const { instance } = await companion()
+	const undefinedWrites = []
+	instance.variableDefinitions = undefined
+	instance.setVariableValues = function (values) {
+		for (const id of Object.keys(values)) {
+			if (!this.variableDefinitions || !(id in this.variableDefinitions)) undefinedWrites.push(id)
+		}
+	}
+	// A settings save runs the same start-up path as the first start.
+	await instance.configUpdated({ host: '127.0.0.1', port: 31602 })
+	assert.deepEqual(undefinedWrites, [])
+})

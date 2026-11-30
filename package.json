@@ -3,7 +3,7 @@
 	"version": "3.0.0",
 	"main": "src/index.js",
 	"type": "module",
-	"prettier": "./.prettierrc.cjs",
+	"prettier": "@companion-module/tools/.prettierrc.json",
 	"scripts": {
 		"test": "node --test",
 		"format": "prettier -w .",
